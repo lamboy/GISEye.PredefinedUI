@@ -2,6 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:GISEye.PredefinedUI.Panels.Mortgage"
              xmlns:views="using:GISEye.PredefinedUI.Panels.Mortgage"
+             xmlns:markdowns="using:GISEye.PredefinedUI.Previews.Markdowns"
+             xmlns:images="using:GISEye.PredefinedUI.Previews.Images"
+             xmlns:texts="using:GISEye.PredefinedUI.Previews.Text"
              x:Class="GISEye.PredefinedUI.Demo.App"
              RequestedThemeVariant="Default">
 
@@ -9,6 +12,17 @@
         <!-- GISEye 宿主里由 ViewLocator / VM→View 映射完成；Demo 直接用 DataTemplate。 -->
         <DataTemplate DataType="{x:Type vm:MortgagePanelViewModel}">
             <views:MortgagePanelView />
+        </DataTemplate>
+
+        <!-- 参数值预览：三种内置预览器 -->
+        <DataTemplate DataType="{x:Type markdowns:MarkdownPreviewViewModel}">
+            <markdowns:MarkdownPreviewView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type images:ImagePreviewViewModel}">
+            <images:ImagePreviewView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type texts:TextPreviewViewModel}">
+            <texts:TextPreviewView />
         </DataTemplate>
     </Application.DataTemplates>
 

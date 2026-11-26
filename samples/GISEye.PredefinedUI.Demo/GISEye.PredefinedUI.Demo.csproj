@@ -21,4 +21,9 @@
     <ProjectReference Include="..\..\GISEye.PredefinedUI.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 预览演示的样例文件：复制到输出目录，预览器按真实文件路径读取 -->
+    <None Update="PreviewSamples\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

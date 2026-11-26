@@ -1,6 +1,6 @@
 # GISEye.PredefinedUI
 
-GISEye 的自定义面板 UI 库：面板 View / ViewModel、参数绑定、`panel_hint` 注册表，以及脱离 GISEye 宿主独立调试面板用的演示数据机制。
+GISEye 的自定义面板 UI 库：面板 View / ViewModel、参数绑定、`panel_hint` 注册表、参数值预览器（Markdown / 图片 / 文本），以及脱离 GISEye 宿主独立调试面板用的演示数据机制。
 
 演示数据位于各面板目录下（如 `Panels/Mortgage/MortgageCaseDemo.cs`），支持两种模式：
 
@@ -48,3 +48,15 @@ dotnet build samples/GISEye.PredefinedUI.Demo/GISEye.PredefinedUI.Demo.csproj
 ```bash
 dotnet run --project samples/GISEye.PredefinedUI.Demo
 ```
+
+Demo 顶部工具条右侧的“眼睛”按钮打开**参数值预览演示**：
+
+- **Markdown**：渲染标题、列表、代码块与表格；HTML 只按源码展示，不执行；
+- **图片**：解码后按原始尺寸显示，超出窗口时可滚动；
+- **文本**：白名单扩展名的只读文本，可选中复制；
+- **缺失文件**：演示预览失败时的提示（预览是只读行为，不影响参数值）。
+
+样例文件位于 `samples/GISEye.PredefinedUI.Demo/PreviewSamples/`，构建时复制到输出目录。
+
+预览器按扩展名注册（`PanelRegistration.RegisterValuePreviewer`），解析顺序即注册顺序：
+`markdown` → `image` → `text`（白名单兜底）。

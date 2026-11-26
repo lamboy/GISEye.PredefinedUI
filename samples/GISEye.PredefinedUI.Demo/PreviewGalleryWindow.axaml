@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:GISEye.PredefinedUI.Demo"
+        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="480"
+        x:Class="GISEye.PredefinedUI.Demo.PreviewGalleryWindow"
+        Title="参数值预览演示"
+        Width="580"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="20" Spacing="12">
+        <TextBlock Text="参数值预览" FontSize="18" FontWeight="Bold"/>
+        <TextBlock Text="预览器按文件扩展名匹配（markdown / image / text），统一由 PanelRegistration.CreateValuePreviewer 创建只读预览 VM。"
+                   TextWrapping="Wrap"
+                   FontSize="12"
+                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+
+        <ItemsControl x:Name="CaseList">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:PreviewDemoCase">
+                    <Border CornerRadius="6"
+                            Padding="12"
+                            Margin="0,0,0,8"
+                            Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                            BorderBrush="{DynamicResource SystemControlBackgroundListMediumBrush}"
+                            BorderThickness="1">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                    <Border CornerRadius="3"
+                                            Padding="5,0"
+                                            Background="{DynamicResource SystemControlBackgroundListMediumBrush}">
+                                        <TextBlock Text="{Binding KindText}"
+                                                   FontSize="10"
+                                                   FontFamily="Consolas, monospace"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Description}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                                <TextBlock Text="{Binding RelativePath}"
+                                           FontSize="11"
+                                           FontFamily="Consolas, monospace"
+                                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Content="打开预览"
+                                    VerticalAlignment="Center"
+                                    Tag="{Binding}"
+                                    Click="OnPreviewClick"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</Window>

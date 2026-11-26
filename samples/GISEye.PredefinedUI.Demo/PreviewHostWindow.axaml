@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:previews="using:GISEye.PredefinedUI.Previews"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+        x:Class="GISEye.PredefinedUI.Demo.PreviewHostWindow"
+        x:DataType="previews:PreviewViewModelBase"
+        Title="{Binding DisplayName}"
+        WindowStartupLocation="CenterOwner"
+        SizeToContent="WidthAndHeight">
+
+    <!-- DataContext 是预览 VM；具体 View 由 App.axaml 的 DataTemplate 按 VM 类型解析 -->
+    <ContentControl Content="{Binding}"/>
+</Window>

@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="560"
+             x:Class="GISEye.PredefinedUI.Previews.Text.TextPreviewView"
+             xmlns:vm="using:GISEye.PredefinedUI.Previews.Text"
+             x:DataType="vm:TextPreviewViewModel"
+             MinWidth="480" MinHeight="320" MaxWidth="1100" MaxHeight="760">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="12" RowSpacing="8">
+        <!-- 头部：文件名 + 参数名（说明"预览的是哪个参数"），关闭按钮 -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="2">
+                <TextBlock Text="{Binding FileName}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding DisplayName}"
+                           FontSize="11"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="关闭"
+                    Command="{Binding CloseCommand}"
+                    VerticalAlignment="Top"/>
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Text="正在加载…"
+                   IsVisible="{Binding IsLoading}"
+                   FontSize="12"
+                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+        <TextBlock Grid.Row="1"
+                   Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"/>
+
+        <!-- 只读 TextBox：自带滚动与选中复制；不换行，避免代码/表格被折行 -->
+        <TextBox Grid.Row="2"
+                 Text="{Binding Text, Mode=OneWay}"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="NoWrap"
+                 FontFamily="Consolas, monospace"
+                 FontSize="12"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+    </Grid>
+</UserControl>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="GISEye.PredefinedUI.Previews.Images.ImagePreviewView"
+             xmlns:vm="using:GISEye.PredefinedUI.Previews.Images"
+             x:DataType="vm:ImagePreviewViewModel"
+             MinWidth="360" MinHeight="240" MaxWidth="1100" MaxHeight="800">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="12" RowSpacing="8">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="2">
+                <TextBlock Text="{Binding FileName}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock FontSize="11"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}">
+                    <Run Text="{Binding DisplayName}"/>
+                    <Run Text="  "/>
+                    <Run Text="{Binding SizeText}"/>
+                </TextBlock>
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="关闭"
+                    Command="{Binding CloseCommand}"
+                    VerticalAlignment="Top"/>
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Text="正在加载…"
+                   IsVisible="{Binding IsLoading}"
+                   FontSize="12"
+                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+        <TextBlock Grid.Row="1"
+                   Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"/>
+
+        <!-- 大图按原始尺寸显示、超出窗口时滚动；小图窗口随内容收缩 -->
+        <ScrollViewer Grid.Row="2"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
+            <Image Source="{Binding Image}" Stretch="Uniform"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

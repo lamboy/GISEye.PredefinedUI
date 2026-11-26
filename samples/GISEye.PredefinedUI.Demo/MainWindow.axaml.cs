@@ -158,4 +158,7 @@ public partial class MainWindow : Window
         else
             _demoSession.StartAutoCycle();
     }
+
+    private void OnPreviewDemoClick(object? sender, RoutedEventArgs e)
+        => new PreviewGalleryWindow().Show(this);
 }

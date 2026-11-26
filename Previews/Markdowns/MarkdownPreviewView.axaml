@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="680"
+             x:Class="GISEye.PredefinedUI.Previews.Markdowns.MarkdownPreviewView"
+             xmlns:vm="using:GISEye.PredefinedUI.Previews.Markdowns"
+             x:DataType="vm:MarkdownPreviewViewModel"
+             MinWidth="520" MinHeight="360" MaxWidth="1100" MaxHeight="800">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="12" RowSpacing="8">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="2">
+                <TextBlock Text="{Binding FileName}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding DisplayName}"
+                           FontSize="11"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="关闭"
+                    Command="{Binding CloseCommand}"
+                    VerticalAlignment="Top"/>
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Text="正在加载…"
+                   IsVisible="{Binding IsLoading}"
+                   FontSize="12"
+                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+        <TextBlock Grid.Row="1"
+                   Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"/>
+
+        <!-- 只做纵向滚动：横向滚动会把可用宽度变成无限，正文段落就不再折行。
+             代码块在自身内部横向滚动（见 MarkdownFlowRenderer）。 -->
+        <ScrollViewer Grid.Row="2"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <ContentControl Content="{Binding Content}"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

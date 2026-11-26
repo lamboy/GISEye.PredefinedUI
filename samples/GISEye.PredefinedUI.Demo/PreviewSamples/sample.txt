@@ -1,0 +1,14 @@
+参数值预览 · 文本样例
+========================
+
+这是一个 .txt 文件，用于演示 TextPreviewViewModel：
+只读显示、支持选中复制，代码块式的等宽排版。
+
+2026-11-26 12:00:00 [INFO]  preview  demo started
+2026-11-26 12:00:01 [INFO]  matched previewer: text
+2026-11-26 12:00:01 [INFO]  file size: 0.4 KB
+2026-11-26 12:00:02 [WARN]  this line only exists in the sample file
+
+提示：
+- 未知扩展名不会显示预览入口（避免二进制文件被当作文本打开）。
+- 超过 1 MB 的文本会提示超过预览上限，而不是卡住界面。
