@@ -48,6 +48,12 @@
 *.dll         binary
 *.snk         binary
 
+# 同步到 GISEye 子树时排除编辑器 / Git 配置：子树沿用主仓库根目录的同一套规则。
+# git archive 会读取本文件的属性，因此 .gitattributes 自身也可以被排除。
+.editorconfig   export-ignore
+.gitattributes  export-ignore
+.gitignore      export-ignore
+
 # 独立 Demo / 测试工程不随子树同步进入 GISEye（sync-subtree 使用 git archive，遵守 export-ignore）
 samples/      export-ignore
 tests/        export-ignore
