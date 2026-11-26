@@ -1,20 +1,52 @@
-# 设置默认行为，以防有人没有设置 core.autocrlf
+# 默认：自动检测文本文件，并在仓库中归一化为 LF
 * text=auto
 
-# 强制以下类型文件在检出时始终使用 CRLF 换行符
-*.cs          text eol=crlf
+# 源文件：明确指定用 LF（与 .editorconfig 一致）
+*.cs          text eol=lf
+*.xaml        text eol=lf
+*.axaml       text eol=lf
+*.json        text eol=lf
+*.xml         text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+*.idl         text eol=lf
+*.md          text eol=lf
+*.proto       text eol=lf
+*.props       text eol=lf
+*.targets     text eol=lf
+*.txt         text eol=lf
+*.manifest    text eol=lf
+
+# 项目 / 工程文件：保持 CRLF，避免 IDE / 构建器跨平台行为差异
 *.csproj      text eol=crlf
 *.sln         text eol=crlf
 *.slnx        text eol=crlf
 *.slnf        text eol=crlf
-*.xaml        text eol=crlf
-*.json        text eol=crlf
-*.xml         text eol=crlf
+*.vcxproj     text eol=crlf
+*.filters     text eol=crlf
+*.rc          text eol=crlf
 
-# 标记二进制文件，防止 Git 修改它们
+# 脚本类：明确区分，避免跨平台执行问题
+*.sh          text eol=lf
+*.bat         text eol=crlf
+*.cmd         text eol=crlf
+*.ps1         text eol=crlf
+
+# git 钩子：无扩展名，必须显式声明，否则被 core.autocrlf 检出为 CRLF，
+# 而 CRLF 会让每一行末尾带上 \r，POSIX sh 脚本将无法执行
+.githooks/**  text eol=lf
+
+# 配置元文件：仓库内统一 LF
+*.editorconfig     text eol=lf
+*.gitattributes    text eol=lf
+*.gitignore        text eol=lf
+
+# 二进制文件：明确标记，防止 Git 误处理
 *.png         binary
 *.jpg         binary
 *.ico         binary
+*.dll         binary
+*.snk         binary
 
 # 独立 Demo / 测试工程不随子树同步进入 GISEye（sync-subtree 使用 git archive，遵守 export-ignore）
 samples/      export-ignore
