@@ -40,6 +40,8 @@ var viewModel = PanelRegistration.CreateValuePreviewer(
 
 ---
 
-HTML 块按源码展示，不会被解析：
+HTML 不参与渲染：块级 HTML 整段跳过，行内标签只保留文字（`<br>` 除外）：
 
-<div class="demo">这段内容只会以文本形式出现</div>
+<div class="demo">这段内容不会显示</div>
+
+行内的 <kbd>Ctrl</kbd> 只显示为文字 Ctrl。

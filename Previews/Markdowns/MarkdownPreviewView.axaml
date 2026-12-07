@@ -5,8 +5,14 @@
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="680"
              x:Class="GISEye.PredefinedUI.Previews.Markdowns.MarkdownPreviewView"
              xmlns:vm="using:GISEye.PredefinedUI.Previews.Markdowns"
+             xmlns:mv="using:MarkView.Avalonia"
              x:DataType="vm:MarkdownPreviewViewModel"
              MinWidth="520" MinHeight="360" MaxWidth="1100" MaxHeight="800">
+
+    <UserControl.Styles>
+        <!-- MarkView 的控件主题只在预览视图内生效，宿主不必改 App.axaml。 -->
+        <StyleInclude Source="avares://MarkView.Avalonia/Themes/MarkdownTheme.axaml"/>
+    </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,Auto,*" Margin="12" RowSpacing="8">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -37,12 +43,9 @@
                    TextWrapping="Wrap"
                    Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"/>
 
-        <!-- 只做纵向滚动：横向滚动会把可用宽度变成无限，正文段落就不再折行。
-             代码块在自身内部横向滚动（见 MarkdownFlowRenderer）。 -->
-        <ScrollViewer Grid.Row="2"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto">
-            <ContentControl Content="{Binding Content}"/>
-        </ScrollViewer>
+        <!-- MarkdownViewer 自带纵向滚动的 ScrollViewer（PART_ScrollViewer），不要再套一层。 -->
+        <mv:MarkdownViewer Grid.Row="2"
+                           Name="Viewer"
+                           Markdown="{Binding MarkdownText}"/>
     </Grid>
 </UserControl>

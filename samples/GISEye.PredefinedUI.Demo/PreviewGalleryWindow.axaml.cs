@@ -16,7 +16,7 @@ public partial class PreviewGalleryWindow : Window
     private static readonly PreviewDemoCase[] s_cases =
     [
         new("Markdown 文件", "markdown",
-            "渲染标题、列表、代码块与表格；HTML 只按源码展示，不执行。",
+            "用 MarkView 默认主题渲染标题、列表、代码块与表格；HTML 不执行，图片与外链不加载。",
             "sample.md", "输入文件"),
         new("图片文件", "image",
             "解码后按原始尺寸显示，超出窗口时可滚动查看。",

@@ -22,7 +22,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
     <PackageReference Include="FlatGeobuf" Version="3.26.0" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.1.0-dev-798" />
-    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="MarkView.Avalonia" Version="12.0.3" />
     <PackageReference Include="Mapsui.Avalonia12" Version="5.1.0" />
     <PackageReference Include="Mapsui.Nts" Version="5.1.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
