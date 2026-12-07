@@ -6,6 +6,7 @@
 *.xaml        text eol=lf
 *.axaml       text eol=lf
 *.json        text eol=lf
+*.geojson     text eol=lf
 *.xml         text eol=lf
 *.yml         text eol=lf
 *.yaml        text eol=lf
@@ -47,6 +48,14 @@
 *.ico         binary
 *.dll         binary
 *.snk         binary
+
+# 矢量样例：SHP 组件与 FlatGeobuf 是二进制；PRJ/CPG 是文本
+*.shp         binary
+*.shx         binary
+*.dbf         binary
+*.fgb         binary
+*.prj         text eol=lf
+*.cpg         text eol=lf
 
 # 同步到 GISEye 子树时排除编辑器 / Git 配置：子树沿用主仓库根目录的同一套规则。
 # git archive 会读取本文件的属性，因此 .gitattributes 自身也可以被排除。

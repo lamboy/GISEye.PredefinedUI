@@ -20,6 +20,9 @@ public static class PreviewKinds
     /// <summary>图片预览器种类名。</summary>
     public const string Image = "image";
 
+    /// <summary>矢量数据预览器种类名。</summary>
+    public const string Vector = "vector";
+
     /// <summary>纯文本预览器种类名（通用兜底，最后注册）。</summary>
     public const string Text = "text";
 
@@ -34,12 +37,22 @@ public static class PreviewKinds
     };
 
     /// <summary>
+    /// 矢量数据扩展名。GeoJSON 暂不参与地图渲染——现有 .NET GeoJSON 解析器
+    /// （Newtonsoft 版与 STJ 版）在 NativeAOT 下都不可靠，暂按文本预览。
+    /// 以后要接入时，用 JsonDocument 手写解析到 NTS。
+    /// </summary>
+    private static readonly HashSet<string> s_vectorExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".shp", ".fgb", ".flatgeobuf",
+    };
+
+    /// <summary>
     /// 纯文本白名单。只认明确是文本的扩展名——把所有文件都当文本预览，
     /// 二进制会显示成乱码，比没有按钮更糟。
     /// </summary>
     private static readonly HashSet<string> s_textExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".txt", ".log", ".json", ".jsonc", ".xml", ".xsd", ".yml", ".yaml", ".toml",
+        ".txt", ".log", ".json", ".jsonc", ".geojson", ".xml", ".xsd", ".yml", ".yaml", ".toml",
         ".ini", ".cfg", ".conf", ".config", ".csv", ".tsv", ".sql",
         ".cs", ".vb", ".fs", ".py", ".js", ".ts", ".css", ".scss", ".html", ".htm",
         ".ps1", ".bat", ".cmd", ".sh", ".lua", ".go", ".rs", ".java", ".kt",
@@ -51,6 +64,9 @@ public static class PreviewKinds
 
     /// <summary>是否图片文件。</summary>
     public static bool IsImage(string path) => HasExtension(s_imageExtensions, path);
+
+    /// <summary>是否矢量数据文件。</summary>
+    public static bool IsVector(string path) => HasExtension(s_vectorExtensions, path);
 
     /// <summary>是否纯文本文件（白名单）。</summary>
     public static bool IsText(string path) => HasExtension(s_textExtensions, path);

@@ -20,9 +20,15 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
+    <PackageReference Include="FlatGeobuf" Version="3.26.0" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.1.0-dev-798" />
     <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Mapsui.Avalonia12" Version="5.1.0" />
+    <PackageReference Include="Mapsui.Nts" Version="5.1.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+    <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+    <PackageReference Include="NetTopologySuite.Features" Version="2.2.0" />
+    <PackageReference Include="NetTopologySuite.IO.Esri.Shapefile" Version="1.2.0" />
   </ItemGroup>
 
   <!-- samples\ 下是独立 Demo 工程，SDK / Avalonia 的默认通配会递归包含其源码与 XAML，需显式排除。 -->

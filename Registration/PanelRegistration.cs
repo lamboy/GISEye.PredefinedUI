@@ -9,6 +9,7 @@ using GISEye.PredefinedUI.Previews;
 using GISEye.PredefinedUI.Previews.Images;
 using GISEye.PredefinedUI.Previews.Markdowns;
 using GISEye.PredefinedUI.Previews.Text;
+using GISEye.PredefinedUI.Previews.Vectors;
 
 namespace GISEye.PredefinedUI.Registration;
 
@@ -29,7 +30,7 @@ public static class PanelRegistration
 {
     /// <summary>
     /// 值预览器的注册键：与 <see cref="RegisterValuePreviewer"/> 配套。
-    /// Value 是预览器种类名（<c>markdown</c> / <c>image</c> / <c>text</c> …），
+    /// Value 是预览器种类名（<c>markdown</c> / <c>image</c> / <c>vector</c> / <c>text</c> …），
     /// 每个预览器自带路径匹配规则，避免把扩展名清单集中到一处。
     /// </summary>
     public const string ValuePreviewerKey = "ValuePreviewer";
@@ -89,15 +90,19 @@ public static class PanelRegistration
         //    注册顺序即匹配优先级：Markdown/图片先命中，纯文本白名单兜底最后。
         services.AddTransient<MarkdownPreviewView>();
         services.AddTransient<ImagePreviewView>();
+        services.AddTransient<VectorPreviewView>();
         services.AddTransient<TextPreviewView>();
         _viewModelToViewMapping[typeof(MarkdownPreviewViewModel)] = typeof(MarkdownPreviewView);
         _viewModelToViewMapping[typeof(ImagePreviewViewModel)] = typeof(ImagePreviewView);
+        _viewModelToViewMapping[typeof(VectorPreviewViewModel)] = typeof(VectorPreviewView);
         _viewModelToViewMapping[typeof(TextPreviewViewModel)] = typeof(TextPreviewView);
 
         RegisterValuePreviewer(PreviewKinds.Markdown, PreviewKinds.IsMarkdown,
             request => new MarkdownPreviewViewModel(request));
         RegisterValuePreviewer(PreviewKinds.Image, PreviewKinds.IsImage,
             request => new ImagePreviewViewModel(request));
+        RegisterValuePreviewer(PreviewKinds.Vector, PreviewKinds.IsVector,
+            request => new VectorPreviewViewModel(request));
         RegisterValuePreviewer(PreviewKinds.Text, PreviewKinds.IsText,
             request => new TextPreviewViewModel(request));
     }

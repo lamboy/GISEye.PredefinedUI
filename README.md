@@ -1,6 +1,6 @@
 # GISEye.PredefinedUI
 
-GISEye 的自定义面板 UI 库：面板 View / ViewModel、参数绑定、`panel_hint` 注册表、参数值预览器（Markdown / 图片 / 文本），以及脱离 GISEye 宿主独立调试面板用的演示数据机制。
+GISEye 的自定义面板 UI 库：面板 View / ViewModel、参数绑定、`panel_hint` 注册表、参数值预览器（Markdown / 图片 / 文本 / 矢量），以及脱离 GISEye 宿主独立调试面板用的演示数据机制。
 
 演示数据位于各面板目录下（如 `Panels/Mortgage/MortgageCaseDemo.cs`），支持两种模式：
 
@@ -54,9 +54,10 @@ Demo 顶部工具条右侧的“眼睛”按钮打开**参数值预览演示**�
 - **Markdown**：渲染标题、列表、代码块与表格；HTML 只按源码展示，不执行；
 - **图片**：解码后按原始尺寸显示，超出窗口时可滚动；
 - **文本**：白名单扩展名的只读文本，可选中复制；
+- **矢量**：Mapsui 地图渲染点/线/面，拖拽平移、滚轮缩放、适应窗口；点选要素与属性表（前 200 行）联动；支持 Shapefile（含 `.dbf` 中文属性与 `.prj` 坐标系标签）与 FlatGeobuf；按原始坐标绘制，不做重投影；
 - **缺失文件**：演示预览失败时的提示（预览是只读行为，不影响参数值）。
 
-样例文件位于 `samples/GISEye.PredefinedUI.Demo/PreviewSamples/`，构建时复制到输出目录。
+样例文件位于 `samples/GISEye.PredefinedUI.Demo/PreviewSamples/`，构建时复制到输出目录。GeoJSON 暂未接入矢量渲染（缺少 AOT 安全的解析器），`.json` / `.geojson` 仍按文本预览。
 
 预览器按扩展名注册（`PanelRegistration.RegisterValuePreviewer`），解析顺序即注册顺序：
-`markdown` → `image` → `text`（白名单兜底）。
+`markdown` → `image` → `vector` → `text`（白名单兜底）。

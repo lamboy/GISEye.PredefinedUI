@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mapsui="using:Mapsui.UI.Avalonia"
+             xmlns:vectors="using:GISEye.PredefinedUI.Previews.Vectors"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="680"
+             x:Class="GISEye.PredefinedUI.Previews.Vectors.VectorPreviewView"
+             xmlns:vm="using:GISEye.PredefinedUI.Previews.Vectors"
+             x:DataType="vm:VectorPreviewViewModel"
+             MinWidth="760" MinHeight="540" MaxWidth="1200" MaxHeight="900">
+
+    <UserControl.Styles>
+        <!-- 属性表行与表头都使用 0 padding，保证列宽对齐 -->
+        <Style Selector="ListBox.attribute-table ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="12" RowSpacing="8">
+        <!-- 头部：文件名 + 参数名/格式摘要 + 坐标系/范围 + 关闭 -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="2">
+                <TextBlock Text="{Binding FileName}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock FontSize="11"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}">
+                    <Run Text="{Binding DisplayName}"/>
+                    <Run Text="  "/>
+                    <Run Text="{Binding SubtitleText}"/>
+                </TextBlock>
+                <TextBlock Text="{Binding MetaText}"
+                           FontSize="11"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="关闭"
+                    Command="{Binding CloseCommand}"
+                    VerticalAlignment="Top"/>
+        </Grid>
+
+        <!-- 工具条：左侧读取提示，右侧地图操作 -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding WarningText}"
+                       IsVisible="{Binding HasWarning}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Content="适应窗口" Click="OnFitClick"/>
+                <Button Content="＋" Click="OnZoomInClick" ToolTip.Tip="放大"/>
+                <Button Content="－" Click="OnZoomOutClick" ToolTip.Tip="缩小"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 地图：平移/滚轮缩放/双击缩放由 Mapsui 内置处理 -->
+        <Border Grid.Row="2"
+                CornerRadius="4"
+                BorderThickness="1"
+                ClipToBounds="True"
+                BorderBrush="{DynamicResource SystemControlBackgroundListMediumBrush}">
+            <Grid>
+                <mapsui:MapControl x:Name="Map" MinHeight="320"/>
+                <Border IsVisible="{Binding IsLoading}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        CornerRadius="4"
+                        Padding="12,8"
+                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+                    <TextBlock Text="正在加载…"
+                               FontSize="12"
+                               Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                </Border>
+                <Border IsVisible="{Binding HasError}"
+                        MaxWidth="440"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        CornerRadius="4"
+                        Padding="12,8"
+                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 属性表说明 + 当前选中要素 -->
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <TextBlock Text="{Binding TableNote}"
+                       FontSize="11"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+            <TextBlock Grid.Column="1"
+                       Text="{Binding SelectionText}"
+                       IsVisible="{Binding HasSelection}"
+                       FontSize="11"
+                       HorizontalAlignment="Right"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+        </Grid>
+
+        <!-- 只读属性表：外层横向滚动让表头与行一起平移，行列表自身纵向滚动 -->
+        <Border Grid.Row="4"
+                IsVisible="{Binding HasTable}"
+                CornerRadius="4"
+                BorderThickness="1"
+                ClipToBounds="True"
+                BorderBrush="{DynamicResource SystemControlBackgroundListMediumBrush}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
+                <StackPanel HorizontalAlignment="Left">
+                    <ItemsControl ItemsSource="{Binding Columns}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vectors:VectorColumn">
+                                <Border Width="{Binding Width}"
+                                        Padding="6,4"
+                                        BorderThickness="0,0,1,1"
+                                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                                        BorderBrush="{DynamicResource SystemControlBackgroundListMediumBrush}">
+                                    <TextBlock Text="{Binding Header}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ListBox Classes="attribute-table"
+                             ItemsSource="{Binding Rows}"
+                             SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
+                             SelectionMode="Single"
+                             HorizontalAlignment="Left"
+                             Background="Transparent"
+                             MaxHeight="160"
+                             Padding="0"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vectors:VectorAttributeRow">
+                                <ItemsControl ItemsSource="{Binding Cells}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vectors:VectorCell">
+                                            <Border Width="{Binding Width}"
+                                                    Padding="6,3"
+                                                    BorderThickness="0,0,1,1"
+                                                    BorderBrush="{DynamicResource SystemControlBackgroundListMediumBrush}">
+                                                <TextBlock Text="{Binding Text}"
+                                                           FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Text}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

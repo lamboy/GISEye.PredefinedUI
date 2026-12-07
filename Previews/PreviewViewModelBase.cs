@@ -92,6 +92,7 @@ public abstract partial class PreviewViewModelBase : ObservableObject, IPanelVie
         FileNotFoundException or DirectoryNotFoundException => "文件不存在或已被清理。",
         UnauthorizedAccessException => "没有读取该文件的权限。",
         NotSupportedException => "无法识别该文件的格式。",
+        InvalidDataException => ex.Message,
         IOException => "无法读取文件（可能正被其他程序占用）。",
         ArgumentException => "文件内容无效，无法预览。",
         _ => $"预览失败：{ex.Message}",

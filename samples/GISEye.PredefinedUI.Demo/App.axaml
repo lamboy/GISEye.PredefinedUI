@@ -5,6 +5,7 @@
              xmlns:markdowns="using:GISEye.PredefinedUI.Previews.Markdowns"
              xmlns:images="using:GISEye.PredefinedUI.Previews.Images"
              xmlns:texts="using:GISEye.PredefinedUI.Previews.Text"
+             xmlns:vectors="using:GISEye.PredefinedUI.Previews.Vectors"
              x:Class="GISEye.PredefinedUI.Demo.App"
              RequestedThemeVariant="Default">
 
@@ -20,6 +21,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type images:ImagePreviewViewModel}">
             <images:ImagePreviewView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vectors:VectorPreviewViewModel}">
+            <vectors:VectorPreviewView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type texts:TextPreviewViewModel}">
             <texts:TextPreviewView />

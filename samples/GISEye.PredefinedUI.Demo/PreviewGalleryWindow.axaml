@@ -13,7 +13,7 @@
 
     <StackPanel Margin="20" Spacing="12">
         <TextBlock Text="参数值预览" FontSize="18" FontWeight="Bold"/>
-        <TextBlock Text="预览器按文件扩展名匹配（markdown / image / text），统一由 PanelRegistration.CreateValuePreviewer 创建只读预览 VM。"
+        <TextBlock Text="预览器按文件扩展名匹配（markdown / image / vector / text），统一由 PanelRegistration.CreateValuePreviewer 创建只读预览 VM。"
                    TextWrapping="Wrap"
                    FontSize="12"
                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>

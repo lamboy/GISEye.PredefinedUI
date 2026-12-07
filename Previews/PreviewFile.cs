@@ -31,6 +31,12 @@ internal static class PreviewFile
     /// <summary>图片预览上限（解码还要再放大数倍内存）。</summary>
     public const long MaxImageBytes = 32 * 1024 * 1024;
 
+    /// <summary>
+    /// 矢量数据预览上限。矢量按要素流式读取并受要素/顶点上限约束，
+    /// 这里的上限只用于挡住明显不合理的超大文件。
+    /// </summary>
+    public const long MaxVectorBinaryBytes = 256 * 1024 * 1024;
+
     /// <summary>解析为完整路径并确认是存在的文件；不是文件时抛出可读异常。</summary>
     public static string EnsureFileExists(string path)
     {

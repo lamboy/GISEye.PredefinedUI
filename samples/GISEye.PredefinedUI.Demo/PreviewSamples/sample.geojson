@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "name": "sample",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "NAME": "公园",
+        "CODE": "A01",
+        "AREA": 1.2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [116.3, 39.9],
+            [116.36, 39.9],
+            [116.36, 39.96],
+            [116.3, 39.96],
+            [116.3, 39.9]
+          ],
+          [
+            [116.32, 39.92],
+            [116.34, 39.92],
+            [116.34, 39.94],
+            [116.32, 39.94],
+            [116.32, 39.92]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "NAME": "水系",
+        "CODE": "B02",
+        "AREA": 0.8
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [116.38, 39.86],
+          [116.44, 39.88],
+          [116.5, 39.86]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "NAME": "控制点",
+        "CODE": "P01",
+        "AREA": 0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [116.41, 39.95]
+      }
+    }
+  ]
+}
