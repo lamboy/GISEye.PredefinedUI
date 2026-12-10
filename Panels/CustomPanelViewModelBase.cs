@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Threading;
@@ -37,6 +38,11 @@ public abstract partial class CustomPanelViewModelBase : ObservableObject, ITool
 {
     /// <summary>底层会话；面板 VM 通过它读写参数、订阅状态、触发执行。</summary>
     public IPanelSession Session { get; }
+
+    /// <summary>
+    /// 父会话是否支持创建子工具会话；历史快照、演示会话等不支持时为 null。
+    /// </summary>
+    protected IPanelChildSessionHost? ChildSessionHost => Session as IPanelChildSessionHost;
 
     /// <summary>活跃的参数绑定实例（生命周期与本 VM 一致，仅用于保持引用）。</summary>
     private readonly List<object> _bindings = new();
@@ -99,6 +105,18 @@ public abstract partial class CustomPanelViewModelBase : ObservableObject, ITool
     }
 
     /// <summary>
+    /// 按工具 ID 创建子会话；当前面板会话不支持（快照/演示）时返回带原因的失败结果。
+    /// 子会话的校验、执行与释放见 <see cref="IPanelToolSession"/>。
+    /// </summary>
+    protected Task<PanelChildSessionCreation> CreateChildSessionAsync(
+        string toolId,
+        CancellationToken cancellationToken = default)
+        => ChildSessionHost is { } host
+            ? host.CreateChildSessionAsync(toolId, cancellationToken)
+            : Task.FromResult(new PanelChildSessionCreation(
+                null, "当前面板会话不支持创建子工具会话。"));
+
+    /// <summary>
     /// X / 关闭按钮命令（满足 <see cref="IToolPanel.CloseCommand"/> 契约）。
     /// 若 <see cref="Session.IsRunning"/> → <c>Session.Detach()</c>（后台继续）；然后触发 <see cref="CloseRequested"/>。
     /// </summary>
@@ -132,8 +150,18 @@ public abstract partial class CustomPanelViewModelBase : ObservableObject, ITool
     /// </param>
     protected void BindArgument<T>(string argumentName, Expression<Func<T>> property, Action<T> setter,
         params ValidationAttribute[] validationAttributes)
+        => BindArgument(Session, argumentName, property, setter, validationAttributes);
+
+    /// <summary>
+    /// 同 <c>BindArgument(string, ...)</c>，但绑定到指定会话的参数——用于子工具会话
+    /// （<see cref="IPanelToolSession"/>）：子参数也能双向绑定并显示校验错误。
+    /// </summary>
+    protected void BindArgument<T>(IPanelSession session, string argumentName, Expression<Func<T>> property,
+        Action<T> setter, params ValidationAttribute[] validationAttributes)
     {
-        var argument = Session.Arguments.FirstOrDefault(a => a.Name == argumentName)
+        ArgumentNullException.ThrowIfNull(session);
+
+        var argument = session.Arguments.FirstOrDefault(a => a.Name == argumentName)
             ?? throw new InvalidOperationException($"参数 '{argumentName}' 在会话参数列表中不存在。");
         var propertyInfo = (property.Body as MemberExpression)?.Member as PropertyInfo
             ?? throw new ArgumentException("绑定目标必须是属性访问表达式，如 () => Principal。", nameof(property));
