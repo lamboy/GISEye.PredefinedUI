@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using GISEye.Core;
 using GISEye.PredefinedUI.Abstractions;
@@ -145,6 +146,18 @@ public static class PanelRegistration
     /// </summary>
     public static bool HasPanel(string key, string value)
         => !string.IsNullOrEmpty(value) && _factories.ContainsKey((key, value));
+
+    /// <summary>
+    /// 已注册的面板 hint 值（去重、排序）。供数据驱动的 UI（如工作流设置）列出可选面板；
+    /// 不返回工厂，调用方仍通过 <see cref="HasPanel"/> / <see cref="CreatePanel"/> 使用。
+    /// </summary>
+    public static IReadOnlyList<string> GetPanelHints(string key = ToolUIHints.PanelHint)
+        => _factories.Keys
+            .Where(pair => string.Equals(pair.Key, key, StringComparison.Ordinal))
+            .Select(pair => pair.Value)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(value => value, StringComparer.Ordinal)
+            .ToList();
 
     /// <summary>
     /// 注册一个参数值预览器；插件扩展点，内置预览器在 <see cref="RegisterBuiltInPanels"/> 中注册。
