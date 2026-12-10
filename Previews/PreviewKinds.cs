@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace GISEye.PredefinedUI.Previews;
 
@@ -70,6 +71,18 @@ public static class PreviewKinds
 
     /// <summary>是否纯文本文件（白名单）。</summary>
     public static bool IsText(string path) => HasExtension(s_textExtensions, path);
+
+    /// <summary>
+    /// 已知预览扩展名（小写、含点），按 Markdown、图片、矢量、文本分组；
+    /// 供只能选择已知预览格式的界面使用，避免自由输入导致没有对应预览窗口。
+    /// </summary>
+    public static IReadOnlyList<string> KnownExtensions { get; } =
+    [
+        .. s_markdownExtensions.OrderBy(extension => extension, StringComparer.Ordinal),
+        .. s_imageExtensions.OrderBy(extension => extension, StringComparer.Ordinal),
+        .. s_vectorExtensions.OrderBy(extension => extension, StringComparer.Ordinal),
+        .. s_textExtensions.OrderBy(extension => extension, StringComparer.Ordinal),
+    ];
 
     private static bool HasExtension(HashSet<string> extensions, string path)
     {
