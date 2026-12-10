@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using Avalonia.Threading;
@@ -79,28 +80,52 @@ internal sealed class PanelArgumentBinding<T>
 
     private void PushToArgument()
     {
-        T value = _getter();
-        _syncing = true;
         try
         {
-            string? text = Convert.ToString(value, CultureInfo.CurrentCulture);
-            if (_argument.Value is VTBase vt && vt.ToString() != text)
+            T value = _getter();
+            _syncing = true;
+            try
             {
-                // 与 ToolArgument.Value setter 同语义：ToString → TryFromString
-                _conversionError = vt.TryFromString(text ?? "")
-                    ? null
-                    : $"无法将 \"{text}\" 转换为参数「{_argument.Name}」的值类型";
+                string? text = Convert.ToString(value, CultureInfo.CurrentCulture);
+                if (_argument.Value is VTBase vt && vt.ToString() != text)
+                {
+                    // 与 ToolArgument.Value setter 同语义：ToString → TryFromString
+                    _conversionError = vt.TryFromString(text ?? "")
+                        ? null
+                        : $"无法将 \"{text}\" 转换为参数「{_argument.Name}」的值类型";
+                }
+                else
+                {
+                    _conversionError = null;
+                }
+            }
+            finally
+            {
+                _syncing = false;
             }
         }
-        finally
+        catch (Exception ex)
         {
+            // 面板属性 getter 是第三方代码：异常必须留在绑定层，不能冒泡到 UI 线程事件。
             _syncing = false;
+            _conversionError = $"读取属性 {_propertyName} 失败：{ex.Message}";
         }
 
         RefreshErrors();
+
         // 写入成功后通知宿主（默认用于触发自动运行）
         if (_conversionError == null)
-            _owner.NotifyBoundInputChanged(_argument.Name);
+        {
+            try
+            {
+                _owner.NotifyBoundInputChanged(_argument.Name);
+            }
+            catch (Exception ex)
+            {
+                _conversionError = $"参数「{_argument.Name}」变更回调失败：{ex.Message}";
+                RefreshErrors();
+            }
+        }
     }
 
     // ---- 参数 → VM（输入与输出均适用）----
@@ -125,16 +150,27 @@ internal sealed class PanelArgumentBinding<T>
             return;
         }
 
-        _conversionError = null;
-        _syncing = true;
         try
         {
-            _setter(value!);
+            _conversionError = null;
+            _syncing = true;
+            try
+            {
+                _setter(value!);
+            }
+            finally
+            {
+                _syncing = false;
+            }
         }
-        finally
+        catch (Exception ex)
         {
+            // 面板属性 setter 是第三方代码：异常转为绑定错误，不能终结进程。
             _syncing = false;
+            _conversionError =
+                $"参数「{_argument.Name}」的值写入属性 {_propertyName} 失败：{ex.Message}";
         }
+
         RefreshErrors();
     }
 
@@ -186,16 +222,35 @@ internal sealed class PanelArgumentBinding<T>
         // 绑定属性上的验证特性（仅对输入参数执行）
         if (!_argument.IsOutput && _validationAttributes.Count > 0)
         {
-            var context = new ValidationContext(_owner) { MemberName = _propertyName };
-            foreach (var attribute in _validationAttributes)
+            T? value = default;
+            var valueRead = false;
+            try
             {
-                try
+                value = _getter();
+                valueRead = true;
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"读取属性 {_propertyName} 失败：{ex.Message}");
+            }
+
+            if (valueRead)
+            {
+                var context = new ValidationContext(_owner) { MemberName = _propertyName };
+                foreach (var attribute in _validationAttributes)
                 {
-                    attribute.Validate(_getter(), context);
-                }
-                catch (ValidationException ex)
-                {
-                    errors.Add(ex.Message);
+                    try
+                    {
+                        attribute.Validate(value, context);
+                    }
+                    catch (ValidationException ex)
+                    {
+                        errors.Add(ex.Message);
+                    }
+                    catch (Exception ex)
+                    {
+                        errors.Add($"验证属性 {_propertyName} 失败：{ex.Message}");
+                    }
                 }
             }
         }
@@ -203,23 +258,48 @@ internal sealed class PanelArgumentBinding<T>
         // 参数自身错误（客户端必填 + 服务端校验），映射到绑定属性
         if (_argument is INotifyDataErrorInfo notifyErrors)
         {
-            foreach (var error in notifyErrors.GetErrors(null))
+            try
             {
-                string? message = error is ValidationResult result ? result.ErrorMessage : error?.ToString();
-                if (!string.IsNullOrEmpty(message) && !errors.Contains(message))
-                    errors.Add(message);
+                foreach (var error in notifyErrors.GetErrors(null))
+                {
+                    string? message = error is ValidationResult result ? result.ErrorMessage : error?.ToString();
+                    if (!string.IsNullOrEmpty(message) && !errors.Contains(message))
+                        errors.Add(message);
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"读取参数「{_argument.Name}」的校验错误失败：{ex.Message}");
             }
         }
 
-        _owner.SetBindingErrors(_propertyName, errors);
+        try
+        {
+            _owner.SetBindingErrors(_propertyName, errors);
+        }
+        catch (Exception ex)
+        {
+            // 错误展示失败不能反过来把进程带崩。
+            Debug.WriteLine($"[PanelArgumentBinding] SetBindingErrors({_propertyName}) failed: {ex}");
+        }
     }
 
     /// <summary>参数端事件可能来自非 UI 线程（服务端回写），统一回到 UI 线程。</summary>
     private static void RunOnUi(Action action)
     {
         if (Dispatcher.UIThread.CheckAccess())
+        {
             action();
-        else
+            return;
+        }
+
+        try
+        {
             Dispatcher.UIThread.Post(action);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[PanelArgumentBinding] failed to post to UI thread: {ex}");
+        }
     }
 }
