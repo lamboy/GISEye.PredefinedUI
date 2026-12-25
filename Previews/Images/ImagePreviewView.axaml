@@ -6,7 +6,7 @@
              x:Class="GISEye.PredefinedUI.Previews.Images.ImagePreviewView"
              xmlns:vm="using:GISEye.PredefinedUI.Previews.Images"
              x:DataType="vm:ImagePreviewViewModel"
-             MinWidth="360" MinHeight="240" MaxWidth="1100" MaxHeight="800">
+             MinWidth="360" MinHeight="240">
 
     <Grid RowDefinitions="Auto,Auto,*" Margin="12" RowSpacing="8">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">

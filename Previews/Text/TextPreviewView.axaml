@@ -6,7 +6,7 @@
              x:Class="GISEye.PredefinedUI.Previews.Text.TextPreviewView"
              xmlns:vm="using:GISEye.PredefinedUI.Previews.Text"
              x:DataType="vm:TextPreviewViewModel"
-             MinWidth="480" MinHeight="320" MaxWidth="1100" MaxHeight="760">
+             MinWidth="480" MinHeight="320">
 
     <Grid RowDefinitions="Auto,Auto,*" Margin="12" RowSpacing="8">
         <!-- 头部：文件名 + 参数名（说明"预览的是哪个参数"），关闭按钮 -->

@@ -8,7 +8,7 @@
              x:Class="GISEye.PredefinedUI.Previews.Vectors.VectorPreviewView"
              xmlns:vm="using:GISEye.PredefinedUI.Previews.Vectors"
              x:DataType="vm:VectorPreviewViewModel"
-             MinWidth="760" MinHeight="540" MaxWidth="1200" MaxHeight="900">
+             MinWidth="760" MinHeight="540">
 
     <UserControl.Styles>
         <!-- 属性表行与表头都使用 0 padding，保证列宽对齐 -->

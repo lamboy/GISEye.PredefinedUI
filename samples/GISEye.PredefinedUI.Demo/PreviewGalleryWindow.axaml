@@ -9,7 +9,7 @@
         Width="580"
         SizeToContent="Height"
         CanResize="False"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterScreen">
 
     <StackPanel Margin="20" Spacing="12">
         <TextBlock Text="参数值预览" FontSize="18" FontWeight="Bold"/>
