@@ -11,12 +11,14 @@ using GISEye.PredefinedUI.Previews.Images;
 using GISEye.PredefinedUI.Previews.Markdowns;
 using GISEye.PredefinedUI.Previews.Text;
 using GISEye.PredefinedUI.Previews.Vectors;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
 
 namespace GISEye.PredefinedUI.Registration;
 
 /// <summary>
 /// GISEye.PredefinedUI 面板系统的唯一公开类。承担四类角色：
-/// 1. <see cref="RegisterBuiltInPanels"/>：GISEye 启动时一次性调用，注册内置面板/预览器的 DI 与工厂；
+/// 1. <see cref="RegisterBuiltInPanels"/>：GISEye 启动时一次性调用，初始化 LiveCharts 并注册内置面板/预览器的 DI 与工厂；
 /// 2. <see cref="RegisterProvider"/> / <see cref="RegisterValuePreviewer"/>：第三方扩展的注册入口；
 /// 3. <see cref="CreatePanel"/>：GISEye.ToolExplorerViewModel 按 hint 查表并创建面板 VM；
 /// 4. <see cref="CreateValuePreviewer"/>：工具参数/运行历史按文件路径创建参数值预览 VM。
@@ -67,10 +69,14 @@ public static class PanelRegistration
     public static IReadOnlyDictionary<Type, Type> ViewModelToViewMapping => _viewModelToViewMapping;
 
     /// <summary>
-    /// GISEye.App 启动时调用一次；注册内置面板的 DI 与工厂。
+    /// GISEye.App 启动时调用一次；初始化 LiveCharts 并注册内置面板的 DI 与工厂。
     /// </summary>
     public static void RegisterBuiltInPanels(IServiceCollection services)
     {
+        // 配置 LiveCharts 使用 SkiaSharp；由拥有图表面板的预置 UI 负责初始化，宿主无需重复调用。
+        LiveCharts.Configure(config =>
+            config.UseDefaults());
+
         // 1. 内置面板 DI 注册（View + ViewModel 一对一绑定）。
         services.AddTransient<MortgagePanelView>();
         services.AddTransient<MortgagePanelViewModel>();
